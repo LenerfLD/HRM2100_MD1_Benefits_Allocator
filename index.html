@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Modern Benefits Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette */
+            --primary-yellow: #FFE600;
+            --black: #000000;
+            --white: #FFFFFF;
+            --accent-blue: #0094FF;
+            --accent-purple: #7E2EEF;
+            --accent-pink: #FF2D7A; /* Incorrect */
+            --accent-green: #8DDE00; /* Correct */
+            --gray-light: #F9F9F9;
+            --gray-text: #333333;
+            
+            /* Spacing & Layout */
+            --card-radius: 20px;
+            --btn-radius: 50px;
+            --font-main: 'Poppins', sans-serif;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, #FFF56D 0%, #FEEB00 100%);
+            color: var(--black);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- UTILITY CLASSES --- */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .highlight-block {
+            background-color: var(--primary-yellow);
+            padding: 2px 8px;
+            font-weight: 700;
+        }
+
+        /* --- CARD STYLES --- */
+        .card {
+            background: var(--white);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-weight: 800;
+            font-size: 2.2rem;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--gray-text);
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- GAME COMPONENTS --- */
+        
+        /* Profile Image / Icon Area */
+        .profile-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--black);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid var(--primary-yellow);
+        }
+        
+        .profile-icon svg {
+            width: 40px;
+            height: 40px;
+            color: var(--primary-yellow);
+        }
+
+        /* Quote Box */
+        .quote-box {
+            background: var(--gray-light);
+            padding: 20px;
+            border-left: 6px solid var(--primary-yellow);
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 30px;
+            text-align: left;
+            font-style: italic;
+            position: relative;
+        }
+        
+        .quote-box::before {
+            content: "“";
+            font-family: serif;
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            font-size: 40px;
+            color: #ddd;
+            line-height: 1;
+        }
+
+        /* Options Grid */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* --- BUTTONS --- */
+        
+        /* Benefit Option Button */
+        .option-btn {
+            background: var(--white);
+            border: 2px solid #E5E5E5;
+            padding: 18px 25px;
+            border-radius: 12px; /* Rounded rectangle */
+            font-family: var(--font-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--black);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-yellow);
+            background-color: #FFFEF0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* Correct State */
+        .option-btn.correct {
+            background-color: #F0FBD0; /* Light green bg */
+            border-color: var(--accent-green);
+            color: #2e4d00;
+        }
+        
+        .option-btn.correct::after {
+            content: "✓";
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: var(--accent-green);
+        }
+
+        /* Incorrect State */
+        .option-btn.incorrect {
+            background-color: #FFE6EE; /* Light pink bg */
+            border-color: var(--accent-pink);
+            color: #7a0022;
+        }
+        
+        .option-btn.incorrect::after {
+            content: "✕";
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: var(--accent-pink);
+        }
+
+        /* Primary Action Button (Start/Next) */
+        .btn-primary {
+            background-color: var(--primary-yellow);
+            color: var(--black);
+            border: 2px solid var(--black);
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: var(--btn-radius);
+            cursor: pointer;
+            box-shadow: 4px 4px 0px var(--black);
+            transition: transform 0.1s;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .btn-primary:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--black);
+        }
+        
+        .btn-secondary {
+            background-color: var(--black);
+            color: var(--white);
+            border: 2px solid var(--black);
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: var(--btn-radius);
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #333;
+        }
+
+        /* --- FEEDBACK OVERLAY --- */
+        .feedback-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: left;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-correct {
+            background: var(--black);
+            color: var(--white);
+            border-left: 6px solid var(--accent-green);
+        }
+
+        .feedback-incorrect {
+            background: var(--black);
+            color: var(--white);
+            border-left: 6px solid var(--accent-pink);
+        }
+
+        .feedback-label {
+            text-transform: uppercase;
+            font-weight: 800;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        .text-green { color: var(--accent-green); }
+        .text-pink { color: var(--accent-pink); }
+        
+        .feedback-text {
+            color: #eee;
+            font-size: 0.95rem;
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #eee;
+            margin-bottom: 30px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--black);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- INTRO SCREEN -->
+        <div id="intro-screen" class="card fade-in">
+            <h1>The Modern <br><span class="highlight-block">Benefits Builder</span></h1>
+            <p><strong>Role:</strong> HR Manager</p>
+            <p>Review 3 employee profiles facing life stressors. Your goal is to select the correct <strong>Modern Benefit</strong> to solve their problem.</p>
+            <div style="margin: 30px 0;">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </div>
+            <button class="btn-primary" onclick="startGame()">Start Building</button>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="game-screen" class="card hidden">
+            <div class="progress-track"><div id="progress-bar" class="progress-fill"></div></div>
+            
+            <!-- Profile Section -->
+            <div class="profile-section">
+                <div class="profile-icon" id="profile-icon">
+                    <!-- Icon injected via JS -->
+                </div>
+                <h2 id="profile-name">Profile Name</h2>
+                <div class="quote-box">
+                    <p id="profile-quote">Quote goes here...</p>
+                </div>
+            </div>
+
+            <!-- Options Section -->
+            <div class="options-container" id="options-list">
+                <!-- Buttons injected via JS -->
+            </div>
+
+            <!-- Feedback Section -->
+            <div id="feedback-area" class="hidden">
+                <div id="feedback-box" class="feedback-box">
+                    <span id="feedback-label" class="feedback-label">Correct!</span>
+                    <p id="feedback-text" class="feedback-text">Feedback text goes here.</p>
+                </div>
+                <button class="btn-secondary" onclick="nextQuestion()" style="width: 100%; margin-top: 15px;">Next Profile</button>
+            </div>
+        </div>
+
+        <!-- OUTRO SCREEN -->
+        <div id="outro-screen" class="card hidden">
+            <div class="profile-icon" style="background: var(--accent-green); border-color: var(--black);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <h1>Good Job!</h1>
+            <p>You have successfully matched modern benefits to employee needs.</p>
+            
+            <div style="background: var(--gray-light); padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: left;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 10px;">Key Takeaway</h3>
+                <ul style="padding-left: 20px; color: #444; font-size: 0.95rem; line-height: 1.6;">
+                    <li>Financial tools reduce burnout.</li>
+                    <li>Flexibility retains working parents.</li>
+                    <li>Holistic support prevents mental health crises.</li>
+                </ul>
+            </div>
+
+            <button class="btn-primary" onclick="location.reload()">Replay Scenario</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA ---
+        const profiles = [
+            {
+                id: 1,
+                name: "Profile 1: The New Grad",
+                quote: "I love the job, but I can't focus. I'm drowning in student loans and credit card debt.",
+                icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10v6"/><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m7 12 5 5 5-5"/></svg>`, // Grad Cap
+                options: [
+                    { text: "A Ping-Pong Table", correct: false },
+                    { text: "Financial Confidence Tools (Budgeting/Repayment)", correct: true },
+                    { text: "Standard Health Insurance", correct: false }
+                ],
+                feedback: "The text states that 'financial stress drives burnout,' so employers are now offering tools for budgeting and loan repayment."
+            },
+            {
+                id: 2,
+                name: "Profile 2: The Working Parent",
+                quote: "My commute takes two hours, and I'm stressed about picking up my kids from school on time.",
+                icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`, // Clock
+                options: [
+                    { text: "Free Office Snacks", correct: false },
+                    { text: "Flexible/Hybrid Work Arrangements", correct: true },
+                    { text: "A Pay Raise (without flexibility)", correct: false }
+                ],
+                feedback: "The hybrid workforce expects flexibility to support work-life balance."
+            },
+            {
+                id: 3,
+                name: "Profile 3: The Burned-Out Manager",
+                quote: "I feel anxious all the time and I'm not sleeping well. I'm close to snapping.",
+                icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`, // Briefcase
+                options: [
+                    { text: "Mental Health Support & Counseling Apps", correct: true },
+                    { text: "Annual Company Picnic", correct: false },
+                    { text: "Employee Handbook", correct: false }
+                ],
+                feedback: "Holistic support now includes mental health resources to prevent burnout."
+            }
+        ];
+
+        // --- STATE ---
+        let currentIndex = 0;
+
+        // --- DOM ELEMENTS ---
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const outroScreen = document.getElementById('outro-screen');
+        
+        const profileIcon = document.getElementById('profile-icon');
+        const profileName = document.getElementById('profile-name');
+        const profileQuote = document.getElementById('profile-quote');
+        const optionsList = document.getElementById('options-list');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackLabel = document.getElementById('feedback-label');
+        const feedbackText = document.getElementById('feedback-text');
+
+        // --- FUNCTIONS ---
+
+        function startGame() {
+            introScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            loadProfile(0);
+        }
+
+        function loadProfile(index) {
+            currentIndex = index;
+            const data = profiles[index];
+            
+            // Update Progress
+            const progressPct = ((index) / profiles.length) * 100;
+            progressBar.style.width = `${progressPct}%`;
+
+            // Update Text/Icon
+            profileIcon.innerHTML = data.icon;
+            profileName.textContent = data.name;
+            profileQuote.textContent = data.quote;
+
+            // Reset UI
+            feedbackArea.classList.add('hidden');
+            optionsList.innerHTML = '';
+
+            // Generate Buttons
+            // Note: For this exercise, I will keep the order fixed as per your JSON, 
+            // but in a real game we might shuffle them.
+            data.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt.text;
+                btn.onclick = () => checkAnswer(btn, opt.correct, data.feedback);
+                optionsList.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedBtn, isCorrect, explanation) {
+            // Disable all buttons to prevent double clicking
+            const allBtns = optionsList.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => btn.disabled = true);
+
+            // Show Feedback Area
+            feedbackArea.classList.remove('hidden');
+            feedbackArea.classList.add('fade-in');
+            
+            feedbackText.textContent = (isCorrect ? "Correct! " : "") + explanation;
+
+            if (isCorrect) {
+                // Style the button
+                selectedBtn.classList.add('correct');
+                
+                // Style Feedback Box
+                feedbackBox.className = 'feedback-box feedback-correct';
+                feedbackLabel.textContent = "Correct";
+                feedbackLabel.className = "feedback-label text-green";
+            } else {
+                // Style the button
+                selectedBtn.classList.add('incorrect');
+                
+                // Highlight the correct one so they learn
+                const correctOptionIndex = profiles[currentIndex].options.findIndex(o => o.correct);
+                if (correctOptionIndex !== -1) {
+                    allBtns[correctOptionIndex].classList.add('correct');
+                }
+
+                // Style Feedback Box
+                feedbackBox.className = 'feedback-box feedback-incorrect';
+                feedbackLabel.textContent = "Incorrect";
+                feedbackLabel.className = "feedback-label text-pink";
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < profiles.length - 1) {
+                loadProfile(currentIndex + 1);
+            } else {
+                // Finish
+                gameScreen.classList.add('hidden');
+                outroScreen.classList.remove('hidden');
+                outroScreen.classList.add('fade-in');
+            }
+        }
+
+    </script>
+</body>
+</html>
